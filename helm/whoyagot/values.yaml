@@ -85,9 +85,12 @@ secrets:
   jwtSecretProperty: jwt_secret
   adminTokenProperty: admin_token
   secretStore:
-    # Set false if a SecretStore already exists in this namespace.
-    create: true
-    name: openbao-backend
+    # The cluster-wide store logs in with a Kubernetes identity, so no token is
+    # kept in this namespace. For a namespaced store instead, set create: true,
+    # kind: SecretStore and a different name.
+    create: false
+    kind: ClusterSecretStore
+    name: openbao-k8s-backend
     server: http://openbao.openbao.svc.cluster.local:8200
     path: kv
     credentialsSecret: openbao-credentials

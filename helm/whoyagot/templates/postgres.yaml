@@ -49,7 +49,7 @@ spec:
   refreshInterval: 1h
   secretStoreRef:
     name: {{ .Values.secrets.secretStore.name }}
-    kind: SecretStore
+    kind: {{ .Values.secrets.secretStore.kind }}
   target:
     name: {{ .Values.postgres.name }}-app-user
   data:
@@ -73,7 +73,7 @@ spec:
   refreshInterval: 1h
   secretStoreRef:
     name: {{ .Values.secrets.secretStore.name }}
-    kind: SecretStore
+    kind: {{ .Values.secrets.secretStore.kind }}
   target:
     name: {{ .Values.postgres.name }}-superuser
   data:
