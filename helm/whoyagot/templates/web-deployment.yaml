@@ -24,6 +24,22 @@ spec:
         # a new API URL or client ID take effect.
         checksum/config: {{ printf "%s|%s|%s" .Values.web.publicApiUrl .Values.googleClientId .Values.api.name | sha256sum }}
     spec:
+      # Small and stateless, so prefer the small gingbox node: it frees pod slots
+      # on gingmachine. Only a preference, so it can still run elsewhere.
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [gingbox]
+      tolerations:
+        - key: small-disk
+          operator: Equal
+          value: "true"
+          effect: PreferNoSchedule
       containers:
         - name: {{ .Values.web.name }}
           image: {{ .Values.web.container.image }}
