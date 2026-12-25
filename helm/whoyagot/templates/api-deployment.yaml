@@ -60,6 +60,7 @@ spec:
               port: {{ .Values.api.container.port }}
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               # / rather than /health: /health probes the database, and a brief
@@ -68,3 +69,4 @@ spec:
               port: {{ .Values.api.container.port }}
             initialDelaySeconds: 15
             periodSeconds: 20
+            timeoutSeconds: 5
