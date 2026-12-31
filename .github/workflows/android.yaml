@@ -57,6 +57,9 @@ jobs:
           java-version: '17'
 
       - uses: android-actions/setup-android@v3
+        with:
+          # Its default also asks for 'tools', which Google has removed.
+          packages: platform-tools
 
       - name: Resolve the API URL
         id: api
@@ -155,6 +158,9 @@ jobs:
           java-version: '17'
 
       - uses: android-actions/setup-android@v3
+        with:
+          # Its default also asks for 'tools', which Google has removed.
+          packages: platform-tools
 
       - name: Install dependencies
         working-directory: frontend
