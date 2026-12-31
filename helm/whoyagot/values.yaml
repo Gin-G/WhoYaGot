@@ -7,7 +7,7 @@ api:
   container:
     # CI rewrites the tag on this line after each successful build, and ArgoCD
     # deploys the result. Keep the repository and tag together on one line.
-    image: docker.io/ncging/whoyagot-api:2026-08-28.21.42
+    image: docker.io/ncging/whoyagot-api:2026-12-31.06.02
     # Every build has its own tag, so a restart never needs Docker Hub.
     imagePullPolicy: IfNotPresent
     port: 8000
@@ -30,7 +30,7 @@ web:
   replicaCount: 1
   container:
     # CI rewrites the tag on this line too.
-    image: docker.io/ncging/whoyagot-web:2026-08-28.21.42
+    image: docker.io/ncging/whoyagot-web:2026-12-31.06.02
     # Every build has its own tag, so a restart never needs Docker Hub.
     imagePullPolicy: IfNotPresent
     port: 8080
