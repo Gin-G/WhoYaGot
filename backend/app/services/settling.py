@@ -193,19 +193,6 @@ def order_by_picks(
     def rating(i: int) -> float:
         return strength.get(seeded[i], 0.0)
 
-    # Inside a knot the picks contradict each other and no order can honour all
-    # of them, so honour the ones held most firmly: each player scores the
-    # margins he won by against the rest of the knot, less the margins he lost
-    # by. Taking Allen over Maye three times outweighs a single pick against
-    # him somewhere down a chain, and the order breaks at the weak link rather
-    # than the strong one. Outside a knot this is dead weight and every group
-    # scores zero.
-    standing = [0] * n
-    for (winner, loser), margin in records.items():
-        if comp[winner] == comp[loser]:
-            standing[winner] += margin
-            standing[loser] -= margin
-
     own = [max(rating(i) for i in members[c]) for c in range(count)]
 
     # What a group has to outrank, not merely what it is rated. A player who
@@ -226,7 +213,7 @@ def order_by_picks(
     out: list[int] = []
     while ready:
         _, _, c = heapq.heappop(ready)
-        for i in sorted(members[c], key=lambda i: (standing[i], rating(i)), reverse=True):
+        for i in sorted(members[c], key=rating, reverse=True):
             out.append(seeded[i])
         for d in following[c]:
             waiting[d] -= 1

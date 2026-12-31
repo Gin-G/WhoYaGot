@@ -28,30 +28,22 @@ def _claim_session_votes(db: Session, user: User, session_id: str) -> int:
     """Move a pre-login session's votes onto the account.
 
     The global ladder already counted these votes, so only the user's personal
-    ladder is replayed here — in chronological order, since Elo is path
-    dependent. Votes on players the user has already rated are merged in rather
-    than reset.
+    one is rebuilt, from these and any picks the account already had.
     """
     votes = (
         db.query(Vote)
         .filter(Vote.session_id == session_id, Vote.user_id.is_(None))
-        .order_by(Vote.created_at.asc())
         .all()
     )
     if not votes:
         return 0
 
     for vote in votes:
-        winner = db.get(Player, vote.winner_id)
-        loser = db.get(Player, vote.loser_id)
-        if winner is None or loser is None:
-            continue
-
-        # Personal ladder only — replaying the global one would double count.
-        elo.record_personal_result(db, user.id, winner, loser)
-
         vote.user_id = user.id
         vote.session_id = None
+    db.flush()
+    for league in {vote.league for vote in votes}:
+        elo.replay(db, league, user_id=user.id)
 
     db.query(Matchup).filter(
         Matchup.session_id == session_id, Matchup.user_id.is_(None)

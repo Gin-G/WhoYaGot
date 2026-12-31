@@ -199,11 +199,11 @@ def cast_vote(
     )
     db.add(pick)
     matchup.answered = True
+    db.flush()
 
     if superseded:
         # Ratings carry the replaced answer inside them, and no single update
         # can take it back out — the ladder has to be rebuilt from what stands.
-        db.flush()
         elo.replay(db, matchup.league)
         if user_id is not None:
             elo.replay(db, matchup.league, user_id=user_id)

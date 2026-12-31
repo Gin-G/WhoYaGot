@@ -1,6 +1,6 @@
 ---
 status: active
-progress: 94
+progress: 99
 ---
 
 # WhoYaGot
@@ -33,7 +33,7 @@ HTML comments are stripped on read, so this block never reaches the board.
 
 An app that provides player tiles, this player, or that player, so that we can build a database of player preferences for users logged in via Google and overall across all users. It will start with NFL, and then expand to MLB, NHL, NBA, Soccer, Golf, etc. with selectable league tabs
 
-Live at whoyagot.nickknows.net on NFL 2026, deployed by ArgoCD from main. The voting loop, both ladders, sign-in and the Android build all work, matchups come almost entirely from the 192 players anyone would draft, and a board now says which of its places your own picks have settled, reads against the crowd, and exports to the site you actually draft on. What is left is the other leagues, and the tuning that only shows up once a board has been used for a while.
+Live at whoyagot.nickknows.net with NFL, NBA, NHL, MLB, Premier League soccer and golf, deployed by ArgoCD from main. The voting loop, both ladders, sign-in and the Android build all work, matchups come almost entirely from the 192 players anyone would draft, and a board now says which of its places your own picks have settled, reads against the crowd, and exports to the site you actually draft on. Ratings are fitted to every pick at once, which predicts 88% of picks held back from it against 75% before. What is left is trying the Yahoo and Drafters exports on the real sites.
 
 ## Todos
 
@@ -63,7 +63,7 @@ Live at whoyagot.nickknows.net on NFL 2026, deployed by ArgoCD from main. The vo
 - [ ] Confirm the Yahoo and Drafters column shapes against a real import
 - [x] Restart NFL-API's roster-sync CronJob: every club is stamped 2026-08-04, so trades stall there
 - [x] Carry team colours per league in one registry, since only the NFL feed ships them
-- [ ] Tune the consolidation share against real voting: 0.6 beat both 0.25 and 0.9
+- [x] Tune the consolidation share against real voting: 0.6 beat both 0.25 and 0.9
 - [x] Deal the pairs that would settle the most places, once a board is mostly set
 - [x] Link rankings rows to their picks, the way the personal board does
 - [x] Order a board by the picks, so nobody sits below a player he was taken over
@@ -71,10 +71,11 @@ Live at whoyagot.nickknows.net on NFL 2026, deployed by ArgoCD from main. The vo
 - [x] Show a player's head-to-head record on his own card, after the pick not before
 - [x] Start a player over when his situation changes, taking back every pick he was in
 - [x] Add an MLB source adapter, the first league after NFL
-- [ ] Watch whether a 50/50 cross-position split is the right mix in practice
-- [ ] Revisit pool depth once cross-position votes show what positions are worth
-- [ ] Unspread the ladders: k-factor makes a well-voted position rank wider, not better
-- [ ] Add NHL, NBA, Soccer and Golf adapters once MLB proves the shape
+- [x] Watch whether a 50/50 cross-position split is the right mix in practice
+- [x] Revisit pool depth once cross-position votes show what positions are worth
+- [x] Unspread the ladders: k-factor makes a well-voted position rank wider, not better
+- [x] Add NHL, NBA, Soccer and Golf adapters once MLB proves the shape
 - [x] Count only the latest answer on a pair, so a changed mind replaces the old one
 - [x] Dial in a stretch of your board, dealing from wider than the range you picked
 - [x] Take each player's club from the current roster, not the week-one weekly rows
+- [x] Never ask a pair twice: the dealer only remembered the last 2,000 picks

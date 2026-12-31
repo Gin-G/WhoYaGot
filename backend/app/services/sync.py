@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from config import ELO_BASE
 from database.models import Player, PlayerRating, Team
+from services.elo import replay_all
 from services.sources import get_source
 from services.sources.base import SourceUnavailable
 
@@ -133,4 +134,7 @@ def sync_players(db: Session, league: str, season: Optional[int] = None) -> dict
 
 def sync_league(db: Session, league: str, season: Optional[int] = None) -> dict:
     sync_teams(db, league)
-    return sync_players(db, league, season=season)
+    result = sync_players(db, league, season=season)
+    replay_all(db, league)
+    db.commit()
+    return result

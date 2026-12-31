@@ -76,9 +76,12 @@ sync:
   schedule: "0 9 * * *"
   leagues:
     - nfl
-    # Backed by MLB's own Stats API, which is public and needs no key, so this
-    # one syncs without anything in OpenBao behind it.
+    # The rest read public feeds that need no key.
+    - nba
+    - nhl
     - mlb
+    - epl
+    - golf
 
 # ── Secrets (OpenBao via External Secrets) ───────────────────────────────────
 secrets:

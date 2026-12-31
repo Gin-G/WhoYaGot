@@ -26,6 +26,7 @@ from services.sources.base import (
     SourcePlayer,
     SourceTeam,
     SourceUnavailable,
+    parse_depth,
     register,
 )
 
@@ -71,27 +72,17 @@ POSITIONS = {
 STARTER_INNINGS = 3.0
 
 
-def _depth(spec: str) -> dict[str, int]:
-    """Parse "C=40,OF=120" into a per-position depth."""
-    depth = {}
-    for entry in spec.split(","):
-        position, _, size = entry.partition("=")
-        if position.strip() and size.strip().isdigit():
-            depth[position.strip().upper()] = int(size)
-    return depth
-
-
 # Roughly two rounds deeper than a 12-team league drafts, so the pool holds
 # everyone with a claim without holding the whole of it. Thirty clubs carry
 # about 780 active players; this keeps 590 of them.
-POOL_DEPTH = _depth(
+POOL_DEPTH = parse_depth(
     os.getenv("MLB_POOL_DEPTH", "C=40,1B=40,2B=40,3B=40,SS=40,OF=120,DH=20,SP=150,RP=100")
 )
 
 # What a 12-team league actually takes: two catchers a side, five outfielders,
 # a corner and a middle infielder each, and pitching staffs that run deep
 # because starts are the scarce thing rather than arms.
-CORE_DEPTH = _depth(
+CORE_DEPTH = parse_depth(
     os.getenv("MLB_CORE_DEPTH", "C=24,1B=24,2B=24,3B=24,SS=24,OF=72,DH=12,SP=96,RP=48")
 )
 

@@ -20,6 +20,7 @@ from services.sources.base import (
     SourcePlayer,
     SourceTeam,
     SourceUnavailable,
+    parse_depth,
     register,
 )
 
@@ -66,16 +67,6 @@ SEASON_OVERRIDE = int(os.getenv("NFL_SEASON")) if os.getenv("NFL_SEASON") else N
 USE_CURRENT_TEAMS = os.getenv("NFL_CURRENT_TEAMS", "1") not in {"0", "false", "False"}
 
 
-def _depth(spec: str) -> dict[str, int]:
-    """Parse "QB=48,RB=64" into a per-position pool depth."""
-    depth = {}
-    for entry in spec.split(","):
-        position, _, size = entry.partition("=")
-        if position.strip() and size.strip().isdigit():
-            depth[position.strip().upper()] = int(size)
-    return depth
-
-
 # How many players per position actually see the field, which is a fraction of
 # an untrimmed 90-man offseason roster: 2026 camp lists 379 WRs and 210 RBs.
 #
@@ -88,7 +79,7 @@ def _depth(spec: str) -> dict[str, int]:
 # rotational group on the field, and cutting them at 64 put Alvin Kamara, Tyjae
 # Spears, Brian Robinson and Samaje Perine outside the pool entirely — all of
 # them backs who take real carries and who anyone would have an opinion about.
-POOL_DEPTH = _depth(os.getenv("NFL_POOL_DEPTH", "QB=48,RB=84,WR=144,TE=80"))
+POOL_DEPTH = parse_depth(os.getenv("NFL_POOL_DEPTH", "QB=48,RB=84,WR=144,TE=80"))
 
 # The players anyone would actually draft — where nearly every matchup comes
 # from. Roughly a 12-team board: about 2.7 QBs, 5 backs, 6 receivers and 2 tight
@@ -99,7 +90,7 @@ POOL_DEPTH = _depth(os.getenv("NFL_POOL_DEPTH", "QB=48,RB=84,WR=144,TE=80"))
 # WR77 — deep waiver-wire names nobody has an opinion about. Cutting each
 # position where its draftable players run out lands on the same size and the
 # right names.
-CORE_DEPTH = _depth(os.getenv("NFL_CORE_DEPTH", "QB=32,RB=60,WR=72,TE=28"))
+CORE_DEPTH = parse_depth(os.getenv("NFL_CORE_DEPTH", "QB=32,RB=60,WR=72,TE=28"))
 
 # Draft slot through which a rookie is worth ranking on his pedigree alone,
 # whatever this season projects for him. Two rounds: past that, a rookie who is

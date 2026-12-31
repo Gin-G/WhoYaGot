@@ -7,6 +7,9 @@ interface Props {
 }
 
 export function PositionChips({ positions, value, onChange, allLabel = 'Mix' }: Props) {
+  // Golf has one, and a choice of one is no choice.
+  if (positions.length < 2) return null
+
   const options: Array<{ key: string | null; label: string }> = [
     { key: null, label: allLabel },
     ...positions.map((p) => ({ key: p, label: p })),

@@ -78,6 +78,16 @@ class PlayerSource(ABC):
         """Every rostered player eligible for the matchup pool."""
 
 
+def parse_depth(spec: str) -> dict[str, int]:
+    """Parse "C=40,OF=120" into a depth per position."""
+    depth = {}
+    for entry in spec.split(","):
+        position, _, size = entry.partition("=")
+        if position.strip() and size.strip().isdigit():
+            depth[position.strip().upper()] = int(size)
+    return depth
+
+
 _REGISTRY: dict[str, PlayerSource] = {}
 
 

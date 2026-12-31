@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 
 import type { League } from '../api/types'
@@ -62,6 +62,12 @@ interface Props {
 
 export function TopBar({ leagues, league, onLeagueChange }: Props) {
   const { user, enabled, signIn, signOut } = useAuth()
+  const chosen = useRef<HTMLButtonElement>(null)
+
+  // Six leagues don't fit across a phone: keep the chosen one in sight.
+  useEffect(() => {
+    chosen.current?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [league, leagues.length])
 
   return (
     <>
@@ -81,6 +87,7 @@ export function TopBar({ leagues, league, onLeagueChange }: Props) {
               {leagues.map((l) => (
                 <button
                   key={l.key}
+                  ref={l.key === league ? chosen : undefined}
                   type="button"
                   onClick={() => onLeagueChange(l.key)}
                   disabled={!l.available}

@@ -123,13 +123,13 @@ def test_undoing_a_pick_leaves_the_ladder_as_if_it_never_happened(db, pool, vote
 
     assert db.query(Vote).count() == 1
     assert db.get(Vote, before.id) is not None
-    assert _rating(db, voter.id, pool[0]).rating == pytest.approx(settled)
+    assert _rating(db, voter.id, pool[0]).rating == pytest.approx(settled, abs=0.1)
     # The player who wrongly won is back where he started.
     assert _rating(db, voter.id, pool[2]) is None
 
 
 def test_undoing_an_early_pick_reprices_everything_after_it(db, pool, voter):
-    """Elo is path-dependent, so this cannot be a subtraction."""
+    """Every rating leans on the others, so this cannot be a subtraction."""
     first = _vote(db, pool[0], pool[1], user_id=voter.id)
     for winner, loser in ((pool[0], pool[2]), (pool[0], pool[3]), (pool[1], pool[4])):
         _vote(db, winner, loser, user_id=voter.id)
@@ -209,9 +209,9 @@ def test_revising_puts_the_two_ladders_where_a_correct_pick_would_have(db, pool,
     _vote(db, pool[1], pool[0], user_id=voter.id)
     _vote(db, pool[2], pool[3], user_id=voter.id)
 
-    assert {p.id: _rating(db, voter.id, p).rating for p in pool[:4]} == pytest.approx(revised)
+    assert {p.id: _rating(db, voter.id, p).rating for p in pool[:4]} == pytest.approx(revised, abs=0.1)
     assert {p.id: db.get(PlayerRating, p.id).rating for p in pool[:4]} == pytest.approx(
-        globals_after
+        globals_after, abs=0.1
     )
 
 

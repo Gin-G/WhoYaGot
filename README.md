@@ -3,8 +3,8 @@
 Two players, one call. Pick a side, over and over, and a ranked list builds
 itself — yours, and everyone's.
 
-Starts with the NFL and is built to take on MLB, NHL, NBA, soccer and golf by
-adding a source adapter, not a schema migration.
+NFL, NBA, NHL, MLB, Premier League soccer and golf. A new league is a source
+adapter, not a schema migration.
 
 ```
 frontend/          React + TypeScript + Vite + Tailwind, wrapped for Android by Capacitor
@@ -25,18 +25,18 @@ first player is drawn from the least-voted end of the pool instead, so coverage
 stays even rather than a few stars soaking up every matchup. Pairs the voter has
 already judged are avoided until they've seen most of the position.
 
-**Elo** runs on two independent ladders. The global one aggregates every user's
-votes; a per-user one produces "your list". K falls from 40 to 12 as a player
-accumulates votes, so early results move fast and settled ratings stay put.
+**Ratings** run on two independent ladders. The global one aggregates every
+user's votes; a per-user one produces "your list". The scale is Elo's, but a
+rating is fitted rather than stepped: it is the number that best explains all of
+a player's picks together (Bradley-Terry). A pick refits the two players in it;
+the nightly sync refits everyone.
 
-Against a simulated ranking with a 10% upset rate, 4,000 votes across 64
-quarterbacks recovered the true order at Spearman 0.986, with vote counts
-between 119 and 134 per player.
+Tested on 5,924 real picks with a tenth of them hidden, the fitted order agrees
+with 88% of the hidden ones. The stepped Elo board before it managed 75%.
 
 **Anonymous first.** Votes work with no account, keyed to a device-local session
-ID. Signing in with Google claims those votes onto the account — the personal
-ladder is replayed in chronological order, since Elo is path dependent, while
-the global ladder is left alone because it already counted them.
+ID. Signing in with Google claims those votes onto the account and rebuilds the
+personal ladder; the global one already counted them.
 
 ## Running it
 
@@ -272,6 +272,7 @@ class MLBSource(PlayerSource):
 register(MLBSource())
 ```
 
-Import it in `sources/__init__.py`, run the sync, and the league tab appears.
-Nothing in the schema, the matchmaking, the Elo, or the frontend needs to know
+Import it in `sources/__init__.py`, add it to `sync.leagues` in the chart, run
+the sync, and the league tab appears.
+Nothing in the schema, the matchmaking, the ratings, or the frontend needs to know
 which sport it is looking at.

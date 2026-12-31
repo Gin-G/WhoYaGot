@@ -48,11 +48,6 @@ COVERAGE_BIAS = 0.5
 # Anchors tried before conceding a pair the voter has already seen.
 ANCHOR_ATTEMPTS = 6
 
-# Pairs the voter has already seen are avoided until they have seen most of the
-# pool, at which point repeats are allowed rather than returning nothing. Read
-# across the whole league, not one position, because a pair is a pair.
-MAX_HISTORY = 2000
-
 # Share of matchups that cross positions when the voter has not pinned one.
 CROSS_POSITION_RATE = 0.5
 
@@ -83,6 +78,10 @@ STANDING_TRUST_VOTES = 4
 # many votes they need at a position before that kicks in. Below the threshold
 # there is no list to sort yet; above it, an all-coverage diet would leave the
 # top of their list a pile of unbeaten players who never faced each other.
+#
+# Simulated on a real voter's preferences, 0.25 to 0.6 build equally good boards
+# and 0.9 leaves too many players unranked. Crossing positions anywhere from 30%
+# to 70% of the time made no difference either.
 RANKED_PAIR_RATE = 0.25
 RANKED_PAIR_MIN_VOTES = 20
 
@@ -247,7 +246,7 @@ def _history(
     )
     return [
         (winner_id, loser_id)
-        for winner_id, loser_id in q.order_by(Vote.created_at.desc()).limit(MAX_HISTORY)
+        for winner_id, loser_id in q.order_by(Vote.created_at.desc())
     ]
 
 
@@ -558,7 +557,9 @@ def create_matchup(
 
     # Asking for a position is asking for that position; only an open request
     # is free to cross.
-    across = position is None and random.random() < CROSS_POSITION_RATE
+    across = (
+        position is None and len(source.positions) > 1 and random.random() < CROSS_POSITION_RATE
+    )
     positions = source.positions if across else [choose_position(league, position)]
 
     wide = _pool(db, league, positions, source.pool_depth)

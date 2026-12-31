@@ -9,8 +9,13 @@ from services.sources.base import (  # noqa: F401
     get_source,
     register,
 )
-from services.sources import mlb  # noqa: F401  (registers "mlb")
-from services.sources import nfl  # noqa: F401  (registers "nfl")
+# In the order the tabs are shown.
+from services.sources import nfl  # noqa: F401
+from services.sources import nba  # noqa: F401
+from services.sources import nhl  # noqa: F401
+from services.sources import mlb  # noqa: F401
+from services.sources import epl  # noqa: F401
+from services.sources import golf  # noqa: F401
 
 __all__ = [
     "PlayerSource",

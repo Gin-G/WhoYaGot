@@ -1,6 +1,6 @@
 # AGENTS.md
 
-WhoYaGot: pick one of two players, over and over, and Elo builds a global and a personal ranking. NFL first, MLB adapter added; more leagues come by adding a source adapter. Web app plus a Capacitor Android build.
+WhoYaGot: pick one of two players, over and over, and the ratings build a global and a personal ranking. NFL, NBA, NHL, MLB, Premier League and golf; more leagues come by adding a source adapter. Web app plus a Capacitor Android build.
 
 Project status, goals and the open to-do list live in [IDEA.md](IDEA.md). The IdeaBRD tracker app reads and writes that file, so keep its YAML frontmatter (`status`, `progress`) and the `## Todos` checkbox list format intact when you edit it, and tick or add to-dos there when your change completes or creates one.
 
@@ -10,13 +10,13 @@ Project status, goals and the open to-do list live in [IDEA.md](IDEA.md). The Id
 - Frontend: React 18 + TypeScript + Vite 6 + Tailwind, TanStack Query, axios. Capacitor 6 for Android (`frontend/android/`, generated project).
 - Containers: `ncging/whoyagot-api` (uvicorn :8000) and `ncging/whoyagot-web` (nginx :8080, serves SPA, proxies `/api`).
 - Deploy: Helm chart `helm/whoyagot`, Argo CD, External Secrets + OpenBao, Traefik.
-- Player data: NFL from the NFL-API service (`NFL_API_URL`), MLB from MLB's public Stats API.
+- Player data: NFL from the NFL-API service (`NFL_API_URL`); the rest from public feeds with no key: MLB Stats API, NHL web API, ESPN (NBA, golf photos), Fantasy Premier League, Official World Golf Ranking.
 
 ## Layout
 
 - `backend/app/main.py`: FastAPI app. Runs from inside `backend/app/`; modules import as top-level `api.*`, `services.*`, `database.*`.
 - `backend/app/api/`: routers (leagues, matchups, picks, players, rankings, auth, admin).
-- `backend/app/services/`: `elo.py`, `matchmaking.py`, `settling.py`, `security.py` (Google token verify, JWT), `sync.py`, `sources/` (league adapters: `base.py`, `nfl.py`, `mlb.py`, `colours.py`).
+- `backend/app/services/`: `elo.py`, `matchmaking.py`, `settling.py`, `security.py` (Google token verify, JWT), `sync.py`, `sources/` (`base.py`, an adapter per league, `colours.py`).
 - `backend/app/database/`: `models.py`, `session.py`, `migrate.py` (adds missing nullable columns; no Alembic).
 - `backend/app/scripts/sync_players.py`: roster sync CLI.
 - `backend/app/tests/`: pytest suite (in-memory SQLite fixtures in `conftest.py`).
@@ -64,7 +64,7 @@ No frontend unit tests and no lint step. CI (`ci.yaml`) runs both on PRs and pus
 - `containers.yaml` (push to `main` touching `backend/**` or `frontend/**`): calls `ci.yaml`, builds both images, starts them and checks `/healthz`, `/api/health`, `config.js` injection and the SPA shell, then pushes `:latest`, `:YYYY-MM-DD.HH.MM` and `:<sha>`, and commits the new tags into `helm/whoyagot/values.yaml`. Argo CD watches the chart, so that commit is the deploy. The commit touches only `helm/`, which doesn't retrigger the workflow.
 - The Argo CD Application itself isn't in this repo. The chart is one Application; sync waves: secrets `-1`, DB `0`, workloads `1`, sync CronJob `2`.
 - OpenBao path `whoyagot`: `jwt_secret`, `admin_token`, `dbuser`/`dbpassw`, `dbsu`/`dbsupassw`. `googleClientId` is a public value in `values.yaml`; extra accepted client IDs go in `extraGoogleClientIds`.
-- Nightly sync CronJob per league in `sync.leagues` (`nfl`, `mlb`); also `POST /admin/sync?league=` with `X-Admin-Token`.
+- Nightly sync CronJob per league in `sync.leagues`, which also refits every rating; also `POST /admin/sync?league=` with `X-Admin-Token`.
 - Android: `android.yaml` builds a debug APK on every run; `v*` tags build a signed AAB + APK and attach them to the release (needs `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` secrets and the `PUBLIC_API_URL` repo variable). The version comes from the tag.
 
 ## Conventions
@@ -76,7 +76,8 @@ No frontend unit tests and no lint step. CI (`ci.yaml`) runs both on PRs and pus
 
 ## Gotchas
 
-- Elo is path-dependent: claiming anonymous votes on sign-in replays the personal ladder chronologically; the global ladder is left alone.
+- Ratings are fitted to the picks on record (`services/elo.py`): save a vote before calling `record_result`, and call `replay` after removing or reversing one.
+- A feed that fails part way must raise, not return fewer players: anyone missing is deactivated.
 - The sync derives the season from the date (league year turns over in March); upstream's default is the last *completed* season. `NFL_SEASON` / `api.nflSeason` pins it. An empty upstream answer aborts the sync instead of deactivating everyone.
 - Players who leave a roster are deactivated, not deleted.
 - Android signs in against the *web* OAuth client (it lands in `aud`). Native sign-in never works in CI debug APKs because each run uses a throwaway keystore whose SHA-1 isn't registered.
